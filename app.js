@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const {lessons,questions,proofs,subjects}=window.MathCourse;
+  const {lessons,questions,proofs,proofDisplays,subjects}=window.MathCourse;
   const KEY='collegeMath.v1', $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
   const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
   const choiceLike=q=>q.kind==='choice'||q.kind==='judgment';
@@ -111,6 +111,7 @@
     const viewKey=page==='lessons'?routeKey+'/'+selectedLesson:routeKey;
     if(renderedView!==null)scrollPositions.set(renderedView,window.scrollY);
     renderedView=viewKey;
+    if(page==='lessons'&&currentPage!==page)$('#lesson-directory-toggle').setAttribute('aria-expanded','false');
     currentPage=page;$$('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+page));
     $$('nav [data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-current',b.dataset.page===page?'page':'false')});
     $('#subject-bar').hidden=!scoped;$('#active-subject').textContent='当前科目：'+subjects[activeSubject];
@@ -135,7 +136,7 @@
     $('#lesson-list').innerHTML=Object.entries(subjects).map(([subject,name])=>{
       const rows=lessons.filter(inSubject).filter(l=>l.subject===subject&&(l.title+l.focus).toLowerCase().includes(term));
       if(!rows.length)return '';
-      return `<div class="phasehead">${name}</div>`+rows.map(l=>`<button class="lessonlink ${selectedLesson===l.id?'sel':''} ${state.done.includes(l.id)?'done':''}" data-lesson="${l.id}"><span class="num">${state.done.includes(l.id)?'✓':String(lessons.indexOf(l)+1).padStart(2,'0')}</span><span>${esc(l.title)}</span></button>`).join('');
+      return `<div class="phasehead">${name}</div>`+rows.map(l=>`<button class="lessonlink ${selectedLesson===l.id?'sel':''} ${state.done.includes(l.id)?'done':''}" data-lesson="${l.id}" aria-current="${selectedLesson===l.id?'true':'false'}"><span class="num" aria-hidden="true">${state.done.includes(l.id)?'✓':'·'}</span><span>${esc(l.title)}</span></button>`).join('');
     }).join('')||'<p class="empty">没有匹配的已学课程。</p>';
     $('#lesson-list .sel')?.scrollIntoView({block:'nearest'});
   }
@@ -143,7 +144,10 @@
     renderLessonList();
     const l=lessons.find(x=>inSubject(x)&&x.id===selectedLesson)||lessons.find(inSubject);
     const hasPractice=questions.some(q=>q.lesson===l.id)||proofs.some(p=>p.lesson===l.id);
-    $('#lesson-detail').innerHTML=`<span class="tag">${subjects[l.subject]}</span><h2>${esc(l.title)}</h2><p class="lede">${esc(l.intro)}</p>${l.body}${['l-inversions','l-parity','l-definition'].includes(l.id)?'<div id="perm-tool"></div>':''}<div class="actions">${hasPractice?`<button class="btn primary" data-lesson-practice="${l.id}">练这一节</button>`:''}<button class="btn" data-mark-lesson="${l.id}">${state.done.includes(l.id)?'已复习 · 取消标记':'标记已复习'}</button></div><p class="muted">复习标记只记录阅读情况；小题作答与证明自查另行记录。</p>`;
+    $('#lesson-detail').innerHTML=`<span class="tag">${subjects[l.subject]}</span><h2 tabindex="-1">${esc(l.title)}</h2><p class="lede">${esc(l.intro)}</p>${l.body}${['l-inversions','l-parity','l-definition'].includes(l.id)?'<div id="perm-tool"></div>':''}<div class="actions">${hasPractice?`<button class="btn primary" data-lesson-practice="${l.id}">练这一节</button>`:''}<button class="btn" data-mark-lesson="${l.id}">${state.done.includes(l.id)?'已复习 · 取消标记':'标记已复习'}</button></div><p class="muted">复习标记只记录阅读情况；小题作答与证明自查另行记录。</p>`;
+    const course=lessons.filter(inSubject), i=course.findIndex(item=>item.id===l.id);
+    const neighbor=(item,label)=>item?`<button class="btn" data-lesson="${item.id}"><span>${label}</span> ${esc(item.title)}</button>`:"";
+    $("#lesson-detail").insertAdjacentHTML("beforeend",`<div class="lesson-links" aria-label="相邻课程">${neighbor(course[i-1],"上一节")}${neighbor(course[i+1],"下一节")}</div>`);
     if($('#perm-tool'))renderPermutation();
   }
   const inversionPairs=a=>a.flatMap((x,i)=>a.slice(i+1).filter(y=>x>y).map(y=>[x,y]));
@@ -152,13 +156,16 @@
     $('#perm-tool').innerHTML=`<div class="perm-tool"><h3>动手看：排列怎样决定一项</h3><p class="muted">交换列号，观察逆序对、奇偶性和系数选择。</p><div class="toolbar"><label class="muted" for="perm-select">列号排列</label><select id="perm-select">${['123','132','213','231','312','321'].map(p=>`<option value="${p}" ${p===perm.join('')?'selected':''}>${p}</option>`).join('')}</select><button class="btn compact" data-swap="0">交换前两个</button><button class="btn compact" data-swap="1">交换后两个</button></div><div class="perm-numbers">${perm.map(v=>'<span>'+v+'</span>').join('')}</div><div class="perm-detail" id="perm-status">逆序对：${pairs.length?pairs.map(p=>'('+p.join(',')+')').join('、'):'无'}<br>逆序数 <b>${pairs.length}</b> · ${sign===1?'偶排列，正号':'奇排列，负号'}</div><div class="matrix" aria-label="系数表，选中的元素用蓝色标出">${matrix.flatMap((row,r)=>row.map((v,c)=>`<span class="${perm[r]===c+1?'picked':''}" data-row="${r+1}" data-col="${c+1}">${v}</span>`)).join('')}</div><div class="formula" id="perm-term">${sign===1?'+':'−'} (${values.join(' × ')}) = ${sign*values.reduce((a,b)=>a*b,1)}</div><p class="muted">这一项每行、每列各取一个元素。定义中的 6 个带符号项相加，得到这个三阶行列式。</p></div>`;
   }
   function answerLabel(q,value){return choiceLike(q)?q.choices[Number(value)]??'未作答':String(value??'未作答')}
+  function questionHeading(q){
+    return `<div class="q-meta"><span class="question-type" data-kind="${q.kind}">${kindNames[q.kind]}</span><span class="tag">${subjects[q.subject].split(' · ')[0]}</span><span class="muted">${esc(lessons.find(l=>l.id===q.lesson)?.focus||'')}</span></div><h3>${esc(q.title)}</h3><p class="prompt">${esc(q.prompt)}</p>`;
+  }
   function questionCard(q,context='practice'){
     const previous=context==='practice'&&!redoIds.has(q.id)?state.answers[q.id]:null;
     const value=context==='exam'?currentExam()?.answers[q.id]:previous?.value;
     const name='answer-'+context+'-'+q.id;
     const fields=choiceLike(q)?q.choices.map((choice,i)=>`<label class="option"><input type="radio" name="${name}" value="${i}" ${value!==undefined&&Number(value)===i?'checked':''}><span>${esc(choice)}</span></label>`).join(''):`<label class="numeric-label" for="${name}">填空答案（可输入小数或分数）</label><input class="numeric" id="${name}" name="${name}" inputmode="decimal" value="${esc(value??'')}" autocomplete="off">`;
     const feedback=previous?feedbackHtml(q,previous.correct,previous.value):'';
-    return `<article class="card qcard" id="q-${context}-${q.id}"><div class="q-meta"><span class="question-type" data-kind="${q.kind}">${kindNames[q.kind]}</span><span class="tag">${subjects[q.subject].split(' · ')[0]}</span><span class="muted">${esc(lessons.find(l=>l.id===q.lesson)?.focus||'')}</span></div><h3>${esc(q.title)}</h3><p class="prompt">${esc(q.prompt)}</p><form data-question="${q.id}" data-context="${context}">${fields}${context==='practice'?`<div class="q-actions"><button class="btn primary compact" type="submit">检查答案</button><button class="btn compact" type="button" data-retry="${q.id}">重新作答</button></div><details class="hint"><summary>给我一点提示</summary><p>${esc(q.hint)}</p></details><div class="feedback-wrap" aria-live="polite">${feedback}</div>${answerDetails(q)}`:''}</form></article>`;
+    return `<article class="card qcard" id="q-${context}-${q.id}">${questionHeading(q)}<form data-question="${q.id}" data-context="${context}">${fields}${context==='practice'?`<div class="q-actions"><button class="btn primary compact" type="submit">检查答案</button><button class="btn compact" type="button" data-retry="${q.id}">重新作答</button></div><details class="hint"><summary>给我一点提示</summary><p>${esc(q.hint)}</p></details><div class="feedback-wrap" aria-live="polite">${feedback}</div>${answerDetails(q)}`:''}</form></article>`;
   }
   function answerDetails(q){return `<details class="answer" data-answer="${q.id}"><summary>点击查看答案与解析</summary><div class="answer-content"><b>参考答案：${esc(answerLabel(q,q.answer))}</b><p>${esc(q.explanation)}</p></div></details>`}
   function feedbackHtml(q,correct,value){return `<div class="feedback ${correct?'ok':'bad'}"><b>${correct?'这一步答对了':'这一步需要订正'}</b><div>你的答案：${esc(answerLabel(q,value))}。${correct?'':'可以先重试，或点击下方查看答案。'}</div><button type="button" class="btn compact" data-lesson="${q.lesson}" style="margin-top:9px">回顾对应知识</button></div>`}
@@ -193,7 +200,13 @@
   const checks=['候选值、参数条件与取值范围已写清','误差完整写为 |xₙ−A|，符号处理正确','估计方向正确，使用了足够的条件','任给 ε>0，明确选出正整数 N','对所有 n>N 正向验证误差小于 ε'];
   function renderProof(){
     const rows=proofs.filter(inSubject), p=rows.find(x=>x.id===proofId)||rows[0];proofId=p.id;
-    $('#proof-panel').innerHTML=`<label class="muted" for="proof-select">选择大题</label><select id="proof-select" class="proof-select">${rows.map(x=>`<option value="${x.id}" ${x.id===proofId?'selected':''}>${esc(x.title)}</option>`).join('')}</select><div class="proof-grid"><section class="card"><span class="tag">大题练习 · 保留草稿</span><h2 style="margin-top:13px">${esc(p.title)}</h2><p>${esc(p.prompt)}</p><label class="sr-only" for="proof-draft">我的大题草稿</label><textarea id="proof-draft" data-proof-draft="${p.id}" placeholder="写下解题步骤、每一步的依据和最后的结论。">${esc(state.proofDrafts[p.id]||'')}</textarea><p class="muted">输入后自动保存。可在“错题与进度”导出草稿，继续讨论。</p><details class="hint"><summary>只看关键提示</summary><p>${esc(p.hint)}</p></details><details class="answer"><summary>点击查看参考答案与步骤</summary><p class="proof-answer">${esc(p.answer)}</p></details><button class="btn compact" data-lesson="${p.lesson}">回顾对应知识</button></section><aside class="card"><h2>逐项自查</h2><p class="muted">勾选表示你已经自行检查，不是自动判定整题正确。</p><div class="checks">${(p.checks||checks).map((text,i)=>`<label><input type="checkbox" data-proof-check="${i}" ${state.proofChecks[p.id]?.[i]?'checked':''}><span>${text}</span></label>`).join('')}</div><button id="save-proof-review" class="btn primary">记录自查完成</button><div id="proof-review-feedback" aria-live="polite">${state.proofReviews[p.id]?'<p class="feedback ok">已记录自查完成；整题正确性仍需批改。</p>':''}</div></aside></div>`;
+    const display=proofDisplays[p.id];
+    const groups=lessons.filter(inSubject).map(lesson=>{
+      const options=rows.filter(task=>task.lesson===lesson.id);
+      if(!options.length)return '';
+      return `<optgroup label="${esc(lesson.title)}">${options.map(task=>`<option value="${task.id}" ${task.id===proofId?'selected':''}>${esc(task.title)}</option>`).join('')}</optgroup>`;
+    }).join('');
+    $('#proof-panel').innerHTML=`<label class="muted" for="proof-select">选择大题</label><select id="proof-select" class="proof-select">${groups}</select><div class="proof-grid"><section class="card"><span class="tag">大题练习 · 保留草稿</span><h2 style="margin-top:13px">${esc(p.title)}</h2>${display?`<div class="proof-prompt">${display.prompt}</div>`:`<p class="proof-prompt">${esc(p.prompt)}</p>`}<label class="sr-only" for="proof-draft">我的大题草稿</label><textarea id="proof-draft" data-proof-draft="${p.id}" placeholder="写下解题步骤、每一步的依据和最后的结论。">${esc(state.proofDrafts[p.id]||'')}</textarea><p class="muted">输入后自动保存。可在“错题与进度”导出草稿，继续讨论。</p><details class="hint"><summary>只看关键提示</summary><p>${esc(p.hint)}</p></details><details class="answer"><summary>点击查看参考答案与步骤</summary>${display?`<div class="proof-answer rich-proof">${display.answer}</div>`:`<p class="proof-answer">${esc(p.answer)}</p>`}</details><button class="btn compact" data-lesson="${p.lesson}">回顾对应知识</button></section><aside class="card"><h2>逐项自查</h2><p class="muted">勾选表示你已经自行检查，不是自动判定整题正确。</p><div class="checks">${(p.checks||checks).map((text,i)=>`<label><input type="checkbox" data-proof-check="${i}" ${state.proofChecks[p.id]?.[i]?'checked':''}><span>${text}</span></label>`).join('')}</div><button id="save-proof-review" class="btn primary">记录自查完成</button><div id="proof-review-feedback" aria-live="polite">${state.proofReviews[p.id]?'<p class="feedback ok">已记录自查完成；整题正确性仍需批改。</p>':''}</div></aside></div>`;
   }
   function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
   function startExam(){
@@ -213,7 +226,10 @@
     if(!exam){$('#exam-area').innerHTML='<div class="empty">生成本学科 10 道小题。只使用已学内容。</div>';return}
     if(exam.submitted){
       const score=exam.ids.filter(id=>judge(qById[id],exam.answers[id]).correct).length;
-      $('#exam-area').innerHTML=`<div class="exam-box"><div class="exam-result"><b>本次答对 ${score} / 10 题</b><p class="muted">答案与解析默认折叠，点击查看后订正，再尝试完整大题。</p></div>${exam.ids.map(id=>`<article class="card qcard"><h3>${esc(qById[id].prompt)}</h3>${feedbackHtml(qById[id],judge(qById[id],exam.answers[id]).correct,exam.answers[id])}${answerDetails(qById[id])}</article>`).join('')}</div>`;return;
+      $('#exam-area').innerHTML=`<div class="exam-box"><div class="exam-result"><b>本次答对 ${score} / 10 题</b><p class="muted">答案与解析默认折叠，点击查看后订正，再尝试完整大题。</p></div>${exam.ids.map(id=>{
+        const q=qById[id], value=exam.answers[id];
+        return `<article class="card qcard">${questionHeading(q)}${feedbackHtml(q,judge(q,value).correct,value)}${answerDetails(q)}</article>`;
+      }).join('')}</div>`;return;
     }
     $('#exam-area').innerHTML='<div class="exam-box">'+exam.ids.map(id=>questionCard(qById[id],'exam')).join('')+'<button class="btn primary" id="submit-exam">提交自测</button><div id="exam-feedback" aria-live="polite"></div></div>';
   }
@@ -223,7 +239,11 @@
     const missing=exam.ids.find(id=>!judge(qById[id],formValues[id]).valid);
     if(missing){$('#exam-feedback').innerHTML='<p class="feedback neutral">还有题目未作答或数值格式不正确，请补齐后提交。</p>';$('#q-exam-'+missing).scrollIntoView({block:'center'});toast('请先完成全部 10 题');return}
     let score=0;for(const id of exam.ids){exam.answers[id]=formValues[id];if(recordAnswer(qById[id],formValues[id]).correct)score++}
-    exam.submitted=true;state.exams.push({score,scope:exam.scope,at:new Date().toISOString()});state.exams=state.exams.slice(-20);save();renderExam();window.scrollTo({top:0,behavior:'instant'});
+    exam.submitted=true;state.exams.push({score,scope:exam.scope,at:new Date().toISOString()});state.exams=state.exams.slice(-20);save();renderExam();
+    clearTimeout(toastTimer);
+    $('#toast').classList.remove('show');
+    $('#toast').textContent='';
+    window.scrollTo({top:0,behavior:'instant'});
   }
   function renderProgress(){
     renderStats();
@@ -261,7 +281,21 @@
     else if(b.dataset.graph){go('plot',false);window.MathPlot.preset(b.dataset.graph)}
     else if(b.dataset.page){onlyWrong=false;legacyExam=false;go(b.dataset.page)}
     else if(b.dataset.go){onlyWrong=false;go(b.dataset.go)}
-    else if(b.dataset.lesson){selectSubject(lessons.find(l=>l.id===b.dataset.lesson).subject);selectedLesson=b.dataset.lesson;state.lastLesson=selectedLesson;save();go('lessons')}
+    else if(b.id==='lesson-directory-toggle'){
+      const expanded=b.getAttribute('aria-expanded')==='true';
+      b.setAttribute('aria-expanded',String(!expanded));
+      if(!expanded)$('#lesson-list .sel')?.scrollIntoView({block:'nearest'});
+    }
+    else if(b.dataset.lesson){
+      const drawerChoice=b.closest('#lesson-list')&&$('#lesson-directory-toggle').getClientRects().length>0;
+      selectSubject(lessons.find(l=>l.id===b.dataset.lesson).subject);
+      selectedLesson=b.dataset.lesson;
+      state.lastLesson=selectedLesson;
+      save();
+      if(drawerChoice)$('#lesson-directory-toggle').setAttribute('aria-expanded','false');
+      go('lessons',!drawerChoice);
+      if(drawerChoice)$('#lesson-detail h2').focus({preventScroll:true});
+    }
     else if(b.dataset.markLesson){const id=b.dataset.markLesson;state.done=state.done.includes(id)?state.done.filter(x=>x!==id):[...state.done,id];save();renderLesson()}
     else if(b.dataset.lessonPractice){const l=lessons.find(x=>x.id===b.dataset.lessonPractice),p=proofs.find(x=>x.lesson===l.id);onlyWrong=false;if(!questions.some(q=>q.lesson===l.id)&&p){proofId=p.id;practiceMode='proofs';go('practice',false)}else{practiceMode='objective';updatePracticeOptions();$('#practice-lesson').value=l.id;go('practice',false);if(!questions.some(q=>q.lesson===l.id)){$('#practice-lesson').value='all';renderPractice()}}}
     else if(b.dataset.practiceMode){practiceMode=b.dataset.practiceMode;onlyWrong=false;renderPractice()}

@@ -97,7 +97,7 @@ textarea{display:block;width:100%;min-height:180px;padding:15px;border:1px solid
 .question-type[data-kind="number"]{background:#e8f7f2;color:#286f60}.question-type[data-kind="judgment"]{background:#f1edff;color:#6a53a0}
 details.answer{border:1px solid #d9e5fa;border-radius:8px;overflow:hidden;background:#f4f8ff}
 details.answer>summary{padding:11px 13px;color:#345ebd}details.answer[open]>summary{border-bottom:1px solid #d9e5fa}
-.answer-content{padding:15px;background:#fff;line-height:1.95}.answer-content b{color:#345ebd}.answer-content p{margin-top:10px}
+.answer-content{padding:15px;background:#fff;line-height:1.95}.answer-content b{color:#345ebd}.answer-content p{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}.proof-prompt{white-space:pre-line;overflow-wrap:anywhere}
 .proof-select{display:block;width:100%;max-width:680px;margin-top:8px}.proof-answer{margin:0!important;border-left:0;background:#fff;padding:17px}
 @media(max-width:720px){.tabs button{padding:8px 9px;font-size:12px}.hero-note{box-shadow:0 4px 16px #4264a00d}.answer-content{padding:13px}}
 .subject-bar:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;max-width:1220px;margin:auto;padding:0 26px 8px;color:#37516e;font-weight:700}
@@ -125,3 +125,190 @@ details.answer>summary{padding:11px 13px;color:#345ebd}details.answer[open]>summ
 #plot-error:not(:empty){color:#a32a20;overflow-wrap:anywhere}
 #plot-error:empty,#plot-caption:empty{display:none}
 @media(max-width:760px){.plot-layout{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Reading system shared by lessons, practice, review and plots. */
+:root {
+  --bg: #f5f3ed;
+  --card: #fffefa;
+  --ink: #172a3a;
+  --muted: #526473;
+  --line: #d7dcd9;
+  --blue: #17557d;
+  --blue-soft: #e9f2f6;
+  --paper: #eeece4;
+  --paper-blue: #f2f7f9;
+  --navy: #18384c;
+  --accent: #935226;
+  --warn-fill: #fbf1e4;
+  --green: #266451;
+  --red: #993e36;
+  --radius: 9px;
+  --card-shadow: 0 2px 6px #19313e08;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --math: "Cambria Math", "STIX Two Math", math;
+}
+body {font-size: 16px; line-height: 1.8}
+h1 {font-size: clamp(29px, 3.2vw, 39px)}
+h2 {font-size: 24px}
+h3 {font-size: 18px}
+.top {background: var(--card); backdrop-filter: none; box-shadow: var(--card-shadow)}
+.topin {gap: 22px}
+.logo {background: var(--blue-soft); border: 0; border-radius: 6px}
+nav {gap: 9px}
+nav button {padding: 7px 9px; border: 0; border-radius: 5px}
+nav button.active {background: var(--blue-soft); color: var(--blue); box-shadow: inset 0 -2px var(--blue)}
+.topmeta, .muted, .sectionhead p {font-size: 13px}
+.subject-bar:not([hidden]) {color: var(--ink)}
+.hero {background: var(--navy); color: var(--card); border: none; border-radius: var(--radius); padding: 34px clamp(23px, 4vw, 51px); gap: 34px}
+.hero h1 {font-size: clamp(34px, 4.25vw, 53px); letter-spacing: .025em; line-height: 1.34; margin: 15px 0}
+.hero p {color: #dce8ee; max-width: 39em; font-size: 15px}
+.hero .eyebrow {color: #c3d9e7; font-size: 12px}
+.hero .eyebrow::before {background: #9ebcd0}
+.hero-note {background: var(--card); color: var(--ink); border-color: var(--line); border-radius: var(--radius); box-shadow: none}
+.hero .hero-secondary {border-color: #9cbbcd; color: var(--card)}
+.hero .hero-secondary:hover {background: #274c61}
+.hero .btn.light {color: var(--navy); background: var(--card); border-color: var(--card)}
+.hero .btn.light:hover {background: var(--blue-soft); border-color: var(--blue-soft)}
+.hero-tags span {color: #dce8ee; border-color: #6a8c9f}
+.graph-limit,.graph-trace,.graph-axis {stroke: #5c778a}
+.graph-early {fill: #87949d}
+.graph-threshold {stroke: var(--accent)}
+.graph-label {fill: var(--ink)}
+.graph-equation,.note-label,.proof-line,.hero-proof li {color: var(--muted)}
+.hero-proof li::before,.route-num,.focus-list span {color: var(--accent)}
+.card, .empty, .perm-tool {border-color: var(--line); border-radius: var(--radius); box-shadow: var(--card-shadow)}
+.stats {margin: 20px 0 27px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius)}
+.stats .card {padding: 16px 21px}
+.stats .card:first-child {padding-left: 21px}
+.stat-icon {color: var(--blue); border-radius: 6px; background: var(--blue-soft)}
+.scope-note,.footer {color: var(--muted)}
+.route-row p,.focus-list small,.study-method p {font-size: 14px}
+.focus-list button:hover {background: var(--paper-blue)}
+.study-method,.perm-tool,.proof-grid>aside {background: var(--paper-blue); border-color: var(--line); border-top-color: var(--blue)}
+.study-method {border-left-color: var(--blue)}
+.btn,.search,select,textarea,.numeric,.plot-layout input,.option {border-color: var(--line); border-radius: 6px; color: var(--ink)}
+.btn {font-size: 14px}
+.btn.compact {font-size: 13px}
+.btn:hover,.option:hover {background: var(--blue-soft); border-color: #90b4c6}
+.btn.primary:hover {background: var(--navy)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.math-scroll:focus-visible {outline: 2px solid var(--blue); outline-offset: 3px}
+.tag,.question-type,.question-type[data-kind] {background: var(--blue-soft); color: var(--blue); border: 0; font-size: 12px; letter-spacing: 0}
+.tag.green {background: #e8f4ec; color: var(--green)}
+.lessonlayout {grid-template-columns: minmax(210px, 275px) minmax(0, 1fr)}
+.sidebar {background: var(--card); padding: 14px}
+.search {font-size: 14px; padding: 9px 10px}
+.phasehead {font-size: 13px; padding: 17px 8px 7px; color: var(--blue); font-weight: 700}
+.lessonlink {font-size: 14px; line-height: 1.5; padding: 11px 8px; border-radius: 4px; align-items: start}
+.lessonlink .num {color: var(--muted)}
+.lessonlink:hover,.lessonlink.sel {background: var(--blue-soft); color: var(--blue)}
+.lessonlink.sel {border-left-color: var(--blue)}
+.lessonbody {padding: clamp(24px, 4vw, 49px)}
+.lessonbody h2 {margin-top: 10px; line-height: 1.45}
+.lessonbody .lede {font-size: 15px; color: var(--muted)}
+.lessonbody p {line-height: 1.9}
+.lessonbody h3 {margin: 25px 0 10px}
+.lesson-links {margin-top: 23px; padding-top: 16px; border-top: 1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px}
+.lesson-links .btn {justify-content:start; white-space: normal; text-align:left}
+.lesson-links .btn span {color:var(--blue)}
+.lesson-links [data-proof] {background:var(--paper-blue)}
+.sibling-links {display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.formula, .theorem-box {background: var(--paper-blue); color:var(--ink); border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:6px}
+.callout, .lesson-caution {border-left:3px solid var(--accent); background:var(--warn-fill); color:var(--ink); border-radius:6px}
+.callout {font-size:14px}
+.filters label {color:var(--muted); font-size:14px}
+.practicegrid {grid-template-columns:minmax(0,1fr); max-width:960px; margin-inline:auto; gap:16px}
+.qcard {border-top:1px solid var(--line); border-left:3px solid var(--blue)}
+.qcard h3 {font-size:22px}
+.qcard .prompt,.option {font-size:16px}
+.option {background: var(--card)}
+.proof-grid h2 {font-size:23px}
+.proof-grid textarea {background-image:none; line-height:1.75; min-height:220px}
+.checks label,.feedback,.proof-answer,.answer-content {font-size:15px}
+details.hint,details.answer,details.source {font-size:15px}
+details.answer,details.hint {border:1px solid var(--line); background:var(--paper-blue); border-radius:6px}
+details.hint {padding:9px 13px}
+details.answer>summary {color:var(--blue)}
+details.answer[open]>summary {border-bottom-color:var(--line)}
+.answer-content b {color:var(--blue)}
+.answer-content,.proof-answer {background:var(--card); overflow-wrap:anywhere}
+.feedback.ok,.exam-result {background:#e8f4ec;border-color:var(--green)}
+.feedback.bad {background:#fbedea}
+.proof-prompt {font-size:16px}
+.theorem-box {padding:16px 20px; margin:15px 0 26px}
+.theorem-box h3,.worked-body h3:first-child {margin:0 0 10px}
+.theorem-box dt {font-weight:750; color:var(--blue); margin-top:14px}
+.theorem-box dd {margin:3px 0 12px}
+.worked-body {padding:18px 19px; background:var(--card)}
+.worked-body>p:last-child {margin-bottom:0}
+.worked-steps {padding-inline-start:25px; margin:12px 0 19px}
+.worked-steps>li+li {margin-top:16px}
+.worked-steps>li::marker {color:var(--blue);font-weight:700}
+.worked-steps strong {display:block}
+.lesson-caution {padding:12px 15px; margin:18px 0}
+.lesson-caution strong {color:var(--accent)}
+.lesson-caution p {margin:3px 0 0}
+.math-scroll {overflow-x:auto; min-width:0; max-width:100%; padding:10px 12px; border-radius:5px; background:var(--paper-blue); margin:9px 0 13px}
+.math-scroll math {font-family:var(--math); font-size:1.16em; width:max-content; max-width:none; min-width:100%; margin:0}
+#toast {background:var(--navy)}
+@media(max-width:1000px){.topin{gap:10px}.lessonlayout{grid-template-columns:minmax(185px,230px) minmax(0,1fr)}}
+@media(max-width:720px){
+  nav {justify-content:flex-start; gap:5px}
+  nav button {padding:6px 6px}
+  .hero {grid-template-columns:minmax(0,1fr); gap:20px; padding:23px 20px}
+  .hero h1 {font-size:clamp(29px,7vw,39px)}
+  .hero .actions {margin-top:17px}
+  .topmeta {font-size:11px}
+  .stats .card,.stats .card:first-child {padding:13px 10px}
+  .stat-icon {display:none}
+  .lessonlayout {grid-template-columns:minmax(0,1fr)}
+  .lessonbody,.card {padding:17px}
+  .theorem-box,.worked-body {padding:13px}
+  .math-scroll {padding:8px}
+  .worked-steps {padding-inline-start:22px}
+  .q-actions {flex-wrap:wrap}
+}
+
+
+.sidebar {display:flex;flex-direction:column;overflow:hidden}
+.sidebar .search {flex:none}
+#lesson-list {min-height:0;overflow:auto;scrollbar-width:thin}
+@media(max-width:720px){
+  nav {flex-wrap:wrap;overflow:visible;gap:3px}
+  nav button {font-size:12px;padding:6px 4px}
+}
+
+#lesson-directory {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+#lesson-directory-toggle {display:none}
+@media(max-width:720px) {
+  #page-lessons .sectionhead {margin-bottom:13px}
+  .lessonlayout {gap:12px}
+  .sidebar {padding:8px 11px}
+  #lesson-directory-toggle {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    min-height:44px;
+    padding:7px 10px;
+    background:var(--card);
+    border:0;
+    color:var(--ink);
+  }
+  #lesson-directory-toggle::after {
+    content:"";
+    width:8px;
+    height:8px;
+    border-right:2px solid currentColor;
+    border-bottom:2px solid currentColor;
+    transform:rotate(45deg);
+    margin-inline-end:3px;
+  }
+  #lesson-directory-toggle[aria-expanded=true]::after {transform:rotate(225deg)}
+  #lesson-directory-toggle[aria-expanded=false] + #lesson-directory {display:none}
+  #lesson-directory {padding-top:6px}
+}

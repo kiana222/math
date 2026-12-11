@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f6f9ff">
+  <meta name="theme-color" content="#f5f3ed">
   <meta name="description" content="高等数学与线性代数分科学习，含课堂回顾、练习、自测、错题和离线函数绘图。">
   <title>数学起步 · 大学数学练习</title>
   <link rel="stylesheet" href="style.css">
@@ -69,10 +69,10 @@
         <section class="card">
           <div class="sectionhead"><div><h2>当前学习路线</h2><p>其他主题等学到后再补充。</p></div></div>
           <div class="route-row">
-            <span class="route-num">01</span><div><h3>高等数学</h3><p>数列与函数极限、连续性、导数与链式法则。</p></div><button class="btn compact" data-subject="calculus">进入</button>
+            <span class="route-num">01</span><div><h3>高等数学</h3><p>数列与函数极限、连续性、导数与微分，以及中值定理。</p></div><button class="btn compact" data-subject="calculus">进入</button>
           </div>
           <div class="route-row">
-            <span class="route-num">02</span><div><h3>线性代数</h3><p>排列、行列式、矩阵与秩、向量和线性表示。</p></div><button class="btn compact" data-subject="algebra">进入</button>
+            <span class="route-num">02</span><div><h3>线性代数</h3><p>排列、行列式、分块矩阵、秩与求逆、内积和线性表示。</p></div><button class="btn compact" data-subject="algebra">进入</button>
           </div>
           <div class="scope-note">范围确认于 2026-10-14。复习记录、客观题答对和证明自查分别记录。</div>
         </section>
@@ -93,10 +93,13 @@
     <section id="page-lessons" class="page" aria-labelledby="lessons-title">
       <div class="sectionhead"><div><h1 id="lessons-title">知识回顾</h1><p>从当前学过的概念出发，顺着你的疑问复习。</p></div></div>
       <div class="lessonlayout">
-        <aside class="card sidebar">
-          <label for="lesson-search" class="sr-only">搜索课程</label>
-          <input id="lesson-search" type="search" class="search" placeholder="搜索标题或易错点">
-          <div id="lesson-list"></div>
+        <aside class="card sidebar" aria-label="课程目录">
+          <button type="button" class="btn" id="lesson-directory-toggle" aria-expanded="false" aria-controls="lesson-directory">课程目录</button>
+          <div id="lesson-directory">
+            <label for="lesson-search" class="sr-only">搜索课程</label>
+            <input id="lesson-search" type="search" class="search" placeholder="搜索标题或易错点">
+            <div id="lesson-list"></div>
+          </div>
         </aside>
         <article id="lesson-detail" class="card lessonbody"></article>
       </div>
